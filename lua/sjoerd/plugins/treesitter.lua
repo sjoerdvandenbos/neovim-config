@@ -15,6 +15,7 @@ return {
             "json",
             "python",
             "rust",
+            "scala",
             "xml",
             "yaml",
         }
@@ -41,7 +42,10 @@ return {
 
                 -- Only where nvim-treesitter installed an indents query;
                 -- otherwise Nvim's own indent script stays in charge.
-                if vim.treesitter.query.get(lang, "indents") then
+                -- Scala's query mis-indents Scala 3 (extra indent after each
+                -- for-comprehension generator); after/indent/scala.lua turns
+                -- computed indent off for Scala instead.
+                if lang ~= "scala" and vim.treesitter.query.get(lang, "indents") then
                     vim.bo[event.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
                 end
             end,

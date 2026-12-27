@@ -47,7 +47,8 @@ vim.opt.completeopt = { "menuone", "noselect", "popup", "fuzzy" }
 vim.opt.pumheight = 10
 
 vim.opt.laststatus = 2
-vim.opt.statusline = " %f %m%=%l:%c  %p%% "
+-- metals_status: Metals import/compile progress (nvim-metals, Scala buffers only)
+vim.opt.statusline = " %f %m%=%{get(g:,'metals_status','')}  %l:%c  %p%% "
 
 vim.opt.list = true
 vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '·', space = '·' }
