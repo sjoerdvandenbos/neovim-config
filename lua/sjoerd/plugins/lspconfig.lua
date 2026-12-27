@@ -3,6 +3,7 @@ return {
     event = {'BufReadPre', 'BufNewFile'},
     dependencies = {
       {'mason-org/mason-lspconfig.nvim'},
+      {'jedrzejboczar/devcontainers.nvim'},
     },
     config = function()
       -- Save every file a workspace edit touches. Rename and code actions
@@ -134,6 +135,13 @@ return {
         vim.lsp.enable('nixd')
       end
 
+      -- Haskell, from home-manager (pkgs.haskell-language-server). The wrapper
+      -- picks the haskell-language-server-<ghc> binary matching the project's
+      -- GHC; nixpkgs builds it for 9.10.3 only.
+      if vim.fn.executable('haskell-language-server-wrapper') == 1 then
+        vim.lsp.enable('hls')
+      end
+
       -- lazydev.nvim supplies workspace.library and the `vim` global.
       vim.lsp.config('lua_ls', {
         settings = {
@@ -146,5 +154,51 @@ return {
       })
 
       require('mason-lspconfig').setup()
+
+      -- Python. Enabled explicitly rather than through Mason because in a
+      -- devcontainer project the server lives in the container (postcreate pip-
+      -- installs it there). Outside one it uses the host copy from Mason
+      -- (`:MasonInstall basedpyright`, done 2026-10-31).
+      -- Its root markers include pyrightconfig.json, which devcontainers.nvim
+      -- needs: the root must be the folder holding .devcontainer/.
+      vim.lsp.enable('basedpyright')
+
+      -- Start language servers inside the project's devcontainer when the
+      -- project has a .devcontainer/ directory. lsp_cmd() falls back to running
+      -- the server on the host when it does not, so wrapping every server is
+      -- safe. Runs after the servers are enabled: `cmd` is only resolved once a
+      -- buffer attaches.
+      local devcontainers = require('devcontainers')
+      local servers = require('mason-lspconfig').get_installed_servers()
+      vim.list_extend(servers, { 'nixd', 'lua_ls', 'basedpyright', 'hls' })
+
+      local wrapped = {}
+      for _, name in ipairs(servers) do
+        if not wrapped[name] then
+          wrapped[name] = true
+          local cmd = vim.lsp.config[name] and vim.lsp.config[name].cmd
+          if cmd then
+            local in_container = devcontainers.lsp_cmd(cmd)
+            vim.lsp.config(name, {
+              cmd = function(dispatchers, config)
+                if config.root_dir then
+                  return in_container(dispatchers, config)
+                end
+                -- A loose file with no root marker gets no root_dir, and
+                -- lsp_cmd() hard-errors on that instead of falling back. No
+                -- root also means no .devcontainer/ to find, so run on host.
+                if type(cmd) == 'function' then
+                  return cmd(dispatchers, config)
+                end
+                return vim.lsp.rpc.start(cmd, dispatchers, {
+                  cwd = config.cmd_cwd,
+                  env = config.cmd_env,
+                  detached = config.detached,
+                })
+              end,
+            })
+          end
+        end
+      end
     end,
 }
