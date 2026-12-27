@@ -69,10 +69,4 @@ vim.keymap.set("n", "<C-/>", "gcc", { remap = true })
 vim.keymap.set("v", "<C-/>", "gc", { remap = true }) -- Would like this to not exit visual mode...
 vim.keymap.set("v", "<Tab>", ">|gv") -- multiline indent
 vim.keymap.set("v", "<S-Tab>", "<|gv") -- multiline deindent
--- walk the completion menu while it is open, otherwise indent as usual
-vim.keymap.set("i", "<Tab>", function()
-    return vim.fn.pumvisible() == 1 and "<C-n>" or "<Tab>"
-end, { expr = true })
-vim.keymap.set("i", "<S-Tab>", function()
-    return vim.fn.pumvisible() == 1 and "<C-p>" or "<Esc>|v|<|i" -- deindent in insert mode
-end, { expr = true })
+vim.keymap.set("i", "<S-Tab>", "<Esc>|v|<|i") -- deindent in insert mode
