@@ -1,6 +1,7 @@
 return {
     'nvim-telescope/telescope.nvim',
-    branch = '0.1.x',
+    -- master, not 0.1.x: the 0.1.x previewer calls nvim-treesitter's legacy
+    -- `parsers.ft_to_lang`, which the treesitter main branch dropped.
     dependencies = {
         'nvim-lua/plenary.nvim',
 	'nvim-treesitter/nvim-treesitter',
