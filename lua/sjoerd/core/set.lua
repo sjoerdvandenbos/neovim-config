@@ -26,6 +26,10 @@ vim.opt.smartcase = true   -- unless the pattern contains uppercase
 
 vim.opt.termguicolors = true
 
+-- outline every float (LSP hover, signature help) instead of relying on the
+-- colorscheme's background to separate it from the buffer.
+vim.opt.winborder = "rounded"
+
 vim.opt.scrolloff = 8
 vim.opt.signcolumn = "yes"
 vim.opt.isfname:append("@-@")
